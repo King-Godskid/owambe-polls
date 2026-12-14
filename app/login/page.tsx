@@ -139,6 +139,9 @@ export default function LoginPage() {
               required
               type="password"
             />
+            <p className="text-sm opacity-70">
+              Use at least 6 characters (8 or more is better). A special character is optional.
+            </p>
           </div>
 
           <button
