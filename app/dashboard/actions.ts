@@ -15,6 +15,11 @@ export type PollOpenState = {
   isOpen?: boolean;
 };
 
+export type DeletePollResult = {
+  success: boolean;
+  message: string;
+};
+
 function getPollInput(formData: FormData):
   | { question: string; options: string[] }
   | { error: string } {
@@ -171,4 +176,58 @@ export async function setPollOpen(
     success: true,
     isOpen,
   };
+}
+
+export async function deletePoll(pollId: number): Promise<DeletePollResult> {
+  if (!Number.isSafeInteger(pollId) || pollId < 1) {
+    return {
+      message: "That poll doesn't exist, or it isn't yours.",
+      success: false,
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError) {
+    console.error("Could not verify poll owner:", userError.message);
+    return {
+      message: "Could not verify your login. Please try again.",
+      success: false,
+    };
+  }
+  if (!user) {
+    return {
+      message: "Please log in to delete this poll.",
+      success: false,
+    };
+  }
+
+  const { data, error } = await supabase
+    .from("polls")
+    .delete()
+    .eq("id", pollId)
+    .eq("owner_id", user.id)
+    .select("id");
+
+  if (error) {
+    console.error("Could not delete poll:", error.message);
+    return {
+      message: "Could not delete the poll. Please try again.",
+      success: false,
+    };
+  }
+
+  if (data.length === 0) {
+    return {
+      message: "That poll doesn't exist, or it isn't yours.",
+      success: false,
+    };
+  }
+
+  revalidatePath("/dashboard");
+  return { message: "Poll deleted.", success: true };
 }
