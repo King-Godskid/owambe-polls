@@ -127,7 +127,7 @@ export default function PresentPage({ params }: PageProps) {
       fallback={
         <main className="flex min-h-screen flex-1 items-center justify-center bg-slate-950 px-6 text-white">
           <p className="animate-pulse text-2xl font-black">
-            Setting up the big screen…
+            Making your Voice Heard…
           </p>
         </main>
       }
